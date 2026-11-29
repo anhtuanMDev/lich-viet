@@ -2,9 +2,9 @@
 /**
  * Sinh icon app Lịch Việt (iOS, Android, Google Play) từ hình học bên dưới.
  *
- * Thiết kế: mặt trăng đúng pha - trăng thượng huyền sắp tròn, khoảng mùng 10 âm - trên nền
- * đỏ son. Cùng dấu hiệu mặt trăng trong app (src/shared/ui/Moon.tsx, moonPath.ts): phần sáng
- * vàng trăng nhạt, phần tối là đỏ son sẫm để vẫn thấy trọn đĩa trăng khi icon nhỏ.
+ * Thiết kế "Nhật nguyệt": mặt trời nằm trong vành trăng khuyết trên nền đỏ son - lịch dương
+ * và lịch âm trong một dấu hiệu. Vành trăng vàng trăng nhạt, mặt trời vàng trăng đậm (cùng
+ * màu phần sáng của mặt trăng trong app, src/shared/ui/Moon.tsx).
  * Phẳng, không chữ, không chuyển màu.
  *
  * Hệ toạ độ 108×108 của adaptive icon Android: vùng luôn hiển thị là hình tròn bán kính 33
@@ -33,58 +33,70 @@ const ROOT = path.resolve(__dirname, '..');
 const PLAY_ICON_SIZE = 512;
 
 const BACKGROUND = '#C2271D'; // đỏ son
-const MOON_SHADE = '#8E1911'; // phần tối của trăng: đỏ son sẫm
-const MOON_LIT = '#F6D492'; // phần sáng: vàng trăng nhạt
+const MOON = '#F6D492'; // vành trăng: vàng trăng nhạt
+const SUN = '#E2A23B'; // mặt trời: vàng trăng đậm (token moonLit)
 
-const CENTER = 54;
-const MOON_RADIUS = 20;
-/** Vị trí trong chu kỳ trăng: 0 = sóc, 0.5 = vọng. 0.32 ≈ mùng 10, trăng gần tròn. */
-const MOON_CYCLE = 0.32;
+/**
+ * Vành trăng = đĩa trăng trừ một đĩa khuyết lệch về góc trên-trái; mặt trời đồng tâm với đĩa
+ * khuyết. Mọi hình nằm trong vùng an toàn (bán kính 33 quanh tâm 54,54).
+ */
+const MOON_DISC = { cx: 56, cy: 56, radius: 23 };
+const MOON_CUT = { cx: 48.5, cy: 48.5, radius: 19.5 };
+const SUN_DISC = { cx: 48.5, cy: 48.5, radius: 13 };
 
 // ---------- Hình học ----------
 
 /** Làm tròn toạ độ SVG tới 3 chữ số thập phân. */
 const COORD_PRECISION = 1000;
-const HALF_CYCLE = 0.5;
 const round = value => Math.round(value * COORD_PRECISION) / COORD_PRECISION;
+const square = value => value * value;
+const point = (px, py) => `${round(px)},${round(py)}`;
 
-/**
- * Phần sáng của đĩa trăng (giống moonLitPath trong src/shared/ui/moonPath.ts, nhưng toạ độ
- * tuyệt đối): nửa đĩa phía mặt trời cộng/trừ nửa elip của đường phân cách sáng tối.
- */
-function moonLitPath(cycle, { cx, cy }, radius) {
-  const cos = Math.cos(2 * Math.PI * cycle);
-  const isWaxing = cycle < HALF_CYCLE;
-  const rx = round(Math.abs(cos) * radius);
-  const edgeSweep = isWaxing ? 1 : 0;
-  const terminatorSweep = isWaxing === cos > 0 ? 0 : 1;
-  const top = `${cx},${cy - radius}`;
-  const bottom = `${cx},${cy + radius}`;
-  const edge = `A${radius},${radius} 0 0,${edgeSweep} ${bottom}`;
-  const terminator = `A${rx},${radius} 0 0,${terminatorSweep} ${top}`;
-  return `M${top} ${edge} ${terminator} Z`;
-}
-
-const circlePath = ({ cx, cy }, radius) =>
+const circlePath = ({ cx, cy, radius }) =>
   `M${cx},${cy - radius} A${radius},${radius} 0 1,1 ${cx},${cy + radius} ` +
   `A${radius},${radius} 0 1,1 ${cx},${cy - radius} Z`;
 
-const MOON_CENTER = { cx: CENTER, cy: CENTER };
-const DISC = circlePath(MOON_CENTER, MOON_RADIUS);
-const LIT = moonLitPath(MOON_CYCLE, MOON_CENTER, MOON_RADIUS);
+/**
+ * Vành trăng: phần của `disc` nằm ngoài `cut`. Đi từ giao điểm thứ nhất theo cung lớn của
+ * `disc` (chiều kim đồng hồ) tới giao điểm thứ hai, rồi quay về theo cung của `cut` nằm
+ * trong `disc`. Giả định hai đường tròn cắt nhau và `cut` không chứa tâm `disc`.
+ */
+function crescentPath(disc, cut) {
+  const distance = Math.hypot(cut.cx - disc.cx, cut.cy - disc.cy);
+  const ux = (cut.cx - disc.cx) / distance;
+  const uy = (cut.cy - disc.cy) / distance;
+  // Khoảng cách từ tâm `disc` tới dây cung chung, và nửa độ dài dây cung.
+  const along =
+    (square(distance) + square(disc.radius) - square(cut.radius)) /
+    (distance + distance);
+  const half = Math.sqrt(square(disc.radius) - square(along));
+  const midX = disc.cx + along * ux;
+  const midY = disc.cy + along * uy;
+  const start = point(midX - half * uy, midY + half * ux);
+  const end = point(midX + half * uy, midY - half * ux);
+  // Dây cung nằm quá tâm `cut` → cung của `cut` trong `disc` là cung lớn.
+  const cutLargeArc = along > distance ? 1 : 0;
+  return (
+    `M${start} A${disc.radius},${disc.radius} 0 1,1 ${end} ` +
+    `A${cut.radius},${cut.radius} 0 ${cutLargeArc},0 ${start} Z`
+  );
+}
+
+const CRESCENT = crescentPath(MOON_DISC, MOON_CUT);
+const SUN_PATH = circlePath(SUN_DISC);
 
 /** Lớp trước của adaptive icon (nền trong suốt). */
 const FOREGROUND = [
-  { d: DISC, fill: MOON_SHADE },
-  { d: LIT, fill: MOON_LIT },
+  { d: CRESCENT, fill: MOON },
+  { d: SUN_PATH, fill: SUN },
 ];
 /**
- * Themed icon (Android 13+): hệ thống tô một màu theo độ trong suốt của lớp này → phần sáng
- * đặc, phần tối mờ để vẫn thấy hình đĩa trăng.
+ * Themed icon (Android 13+): hệ thống tô một màu theo độ trong suốt của lớp này. Vành trăng
+ * và mặt trời tách nhau bằng khe hở nên cả hai đều đặc.
  */
 const MONOCHROME = [
-  { d: DISC, fill: '#000000', alpha: 0.32 },
-  { d: LIT, fill: '#000000' },
+  { d: CRESCENT, fill: '#000000' },
+  { d: SUN_PATH, fill: '#000000' },
 ];
 
 // ---------- SVG ----------

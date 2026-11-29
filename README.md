@@ -108,7 +108,7 @@ Hướng phụ thuộc: `app → features → shared → core`. `core` không ph
 
 ## Icon
 
-- **Icon app**: mặt trăng đúng pha (khoảng mùng 10, trăng gần tròn) trên nền đỏ son - cùng dấu hiệu mặt trăng trong app. Phẳng, không chữ, không chuyển màu. Vẽ bằng hình học trong `scripts/generate-app-icon.js` (SVG → PNG qua `@resvg/resvg-js`); sửa hằng số màu / pha / bán kính ở đầu script rồi chạy `node scripts/generate-app-icon.js` (Node 22+) và commit kết quả. Script ghi:
+- **Icon app**: "Nhật nguyệt" - mặt trời nằm trong vành trăng khuyết trên nền đỏ son (lịch dương và lịch âm trong một dấu hiệu). Phẳng, không chữ, không chuyển màu. Vẽ bằng hình học trong `scripts/generate-app-icon.js` (SVG → PNG qua `@resvg/resvg-js`); sửa hằng số màu / vị trí / bán kính ở đầu script rồi chạy `node scripts/generate-app-icon.js` (Node 22+) và commit kết quả. Script ghi:
   - iOS: mọi ảnh liệt kê trong `AppIcon.appiconset/Contents.json` (iOS, mac, watchOS). **PNG không được có kênh alpha** - App Store từ chối; script ghi PNG RGB, kiểm tra lại bằng `sips -g hasAlpha`.
   - Android: adaptive icon dạng vector - nền là màu `ic_launcher_background` (`values/ic_launcher_background.xml`), lớp trước `drawable/ic_launcher_foreground.xml`, lớp đơn sắc `drawable/ic_launcher_monochrome.xml` cho themed icon (Android 13+), khai báo ở `mipmap-anydpi-v26/ic_launcher{,_round}.xml`. Hình nằm trong vùng an toàn (vòng tròn bán kính 33 trong khung 108). PNG dự phòng cho API < 26: `mipmap-{m,h,xh,xxh,xxxh}dpi/ic_launcher{,_round}.png`.
   - Google Play: `android/app/src/main/ic_launcher-playstore.png` và `docs/store/assets/play-icon-512.png` (512×512, PNG 24-bit không alpha) - tải bản này lên trang thông tin Play khi đổi icon.
