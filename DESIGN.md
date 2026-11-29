@@ -205,7 +205,7 @@ components:
 
 Lịch Việt should look as if it came in the box: Apple Calendar on an iPhone, Google Calendar on an Android phone, kept at Things 3 tidiness. It is a React Native app with one identity and two native dialects. iOS speaks in system grounds (white or black), SF Pro text styles, large titles, inset hairlines and a floating Liquid Glass tab bar. Android speaks Material 3: tonal surfaces seeded from son red, M3 type roles, primary-coloured subheaders, a navigation bar with a pill indicator, and a FAB. Every token is a role (`primary`, `fill`, `textMuted`) that resolves to a different value per platform and per light or dark theme; components are written once against roles.
 
-Against that deliberately stock canvas the app owns one thing a stock calendar does not have: the real moon. A plain disc drawn at today's true phase sits beside the lunar date on Hôm nay and Chi tiết ngày, shrinks to a disc or ring on mùng 1 and rằm in the month grid, leads the home-screen widgets, and is the app icon (a waxing moon on son red). The other borrowed signature is the 24-hour giờ hoàng đạo strip: twelve equal two-hour segments, good hours a thick son-red pill, ordinary hours a thin track, a vertical now marker.
+Against that deliberately stock canvas the app owns one thing a stock calendar does not have: the real moon. A plain disc drawn at today's true phase sits beside the lunar date on Hôm nay and Chi tiết ngày, shrinks to a disc or ring on mùng 1 and rằm in the month grid, leads the home-screen widgets, and anchors the app icon (a crescent moon cradling the sun on son red). The other borrowed signature is the 24-hour giờ hoàng đạo strip: twelve equal two-hour segments, good hours a thick son-red pill, ordinary hours a thin track, a vertical now marker.
 
 The density is calm and list-shaped. Content sits directly on the ground in plain lists; there are no cards. Hierarchy comes from weight and colour inside the system type scale, never from oversized numerals or tracked labels. One tint carries every interactive accent. The system refuses red-and-gold Tết decoration, card stacks, giant numerals and tracked uppercase labels.
 
@@ -399,7 +399,7 @@ Solar day at 13/16 with tabular figures inside a 20pt circle: `primary` with `on
 - **Android:** the same content drawn with the Android token sets: `background` ground, 16dp padding, 24dp corners, 32dp SVG moon, lunar title 16/500, solar line 14, highlight 12, and a Sắp tới subheader at 14/500 in `primary`.
 
 ### App icon
-A waxing moon on son red. No calendar page, pagoda roof or apricot blossom.
+Nhật nguyệt: an amber sun cradled in a pale-moon crescent on son red, for the solar and lunar calendars in one mark. Flat, no text, no gradient. No calendar page, pagoda roof or apricot blossom.
 
 ## Do's and Don'ts
 
