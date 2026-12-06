@@ -44,28 +44,39 @@ export const MonthGrid = memo(function MonthGridView({
       ? eventsByDay(events, first.jd, last.jd)
       : NO_EVENT_DAYS;
   }, [cells, events]);
-  const cellWidth = width / 7;
+  // Chia sẵn thành từng tuần, mỗi ô flex: 1. Không dùng flexWrap với ô rộng
+  // width / 7: trên màn có mật độ điểm ảnh lẻ, bảy ô làm tròn lên sẽ rộng hơn
+  // lưới và ô Chủ nhật rớt xuống hàng dưới.
+  const weeks = useMemo(() => {
+    const rows: (typeof cells)[] = [];
+    for (let i = 0; i < cells.length; i += 7) {
+      rows.push(cells.slice(i, i + 7));
+    }
+    return rows;
+  }, [cells]);
 
   return (
-    <View style={[styles.grid, { width }]}>
-      {cells.map(cell => (
-        <DayCell
-          key={cell.jd}
-          cell={cell}
-          isToday={isSameSolarDate(cell.solar, today)}
-          hasEvent={eventDays.has(cell.jd)}
-          width={cellWidth}
-          height={cellHeight}
-          onPress={onPressDay}
-        />
+    <View style={{ width }}>
+      {weeks.map(week => (
+        <View key={week[0]?.jd} style={styles.week}>
+          {week.map(cell => (
+            <DayCell
+              key={cell.jd}
+              cell={cell}
+              isToday={isSameSolarDate(cell.solar, today)}
+              hasEvent={eventDays.has(cell.jd)}
+              height={cellHeight}
+              onPress={onPressDay}
+            />
+          ))}
+        </View>
       ))}
     </View>
   );
 });
 
 const useStyles = createThemedStyles(() => ({
-  grid: {
+  week: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
   },
 }));

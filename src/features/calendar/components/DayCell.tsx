@@ -16,7 +16,6 @@ export interface DayCellProps {
   readonly cell: MonthGridCell;
   readonly isToday: boolean;
   readonly hasEvent: boolean;
-  readonly width: number;
   readonly height: number;
   readonly onPress: (date: SolarDate) => void;
 }
@@ -29,7 +28,6 @@ export const DayCell = memo(function DayCellView({
   cell,
   isToday,
   hasEvent,
-  width,
   height,
   onPress,
 }: DayCellProps) {
@@ -44,7 +42,7 @@ export const DayCell = memo(function DayCellView({
       accessibilityRole="button"
       accessibilityLabel={spokenDayCell(cell, { isToday, hasEvent })}
       accessibilityHint={SPOKEN.hint.openDay}
-      style={[styles.cell, { width, height }]}
+      style={[styles.cell, { height }]}
     >
       {({ pressed }) => (
         <View style={cell.inCurrentMonth ? null : styles.outside}>
@@ -59,6 +57,7 @@ export const DayCell = memo(function DayCellView({
 
 const useStyles = createThemedStyles(theme => ({
   cell: {
+    flex: 1,
     alignItems: 'center',
     paddingTop: 2,
     paddingBottom: 1,
